@@ -1,5 +1,3 @@
-const fs = require("fs")
-const path = require("path")
 const Booking = require('../models/booking');
 const Home = require('../models/home');
 const User = require('../models/user');
@@ -148,34 +146,23 @@ exports.postbookingForm = async (req, res, next) => {
             const booking = await Booking.create({
                 home: homeId,
                 guest: req.user._id,
+
                 homeTitle: home.houseName,
                 homePrice: home.price,
-                homeImage: "",
+                homeImage: home.image,
                 homeLocation: home.location,
+
                 checkIn: start,
                 checkOut: end,
-                nights: nights,
-                totalPrice: totalPrice,
+                nights,
+                totalPrice,
                 status: "confirmed"
-            })
+            });
 
-            const originalImagePath = path.join(__dirname, "..", "public", home.image.replace(/^\/+/, ""))
+            res.redirect(`/bookings/booking-confirmation/${booking._id}`);
 
-            const extension = path.extname(home.image)
-
-            const newImageName = `${booking._id}${extension}` 
-
-            const bookingImagePath = path.join(__dirname, "..", "public", "uploads", "bookings", newImageName) 
-
-            fs.copyFileSync(originalImagePath, bookingImagePath)
-
-            booking.homeImage = `/uploads/bookings/${newImageName}`
-
-            await booking.save()
-
-            res.redirect(`/bookings/booking-confirmation/${booking._id}`)
-    }catch(err){
-        next(err)
+        }catch(err){
+            next(err)
     }
 }
 
@@ -215,6 +202,9 @@ exports.getfavHomes = async (req, res, next) => {
 }
 
 exports.postfavourites = async (req, res, next) => {
+    if (!req.isLoggedin) {
+        return res.redirect("/login");
+    }
     const homeId = req.body.id
     await User.findByIdAndUpdate(req.user._id,{
         $addToSet:{

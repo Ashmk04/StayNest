@@ -2,6 +2,7 @@ const path = require('path')
 const fs = require('fs')
 
 const Home = require('../models/home')
+const uploadToCloudinary = require("../utils/cloudinary")
 
 
 exports.addHome = (req, res, next)=>{
@@ -13,7 +14,7 @@ exports.addHome = (req, res, next)=>{
     })
 }
 
-exports.postHome = (req, res, next)=>{
+exports.postHome = async (req, res, next)=>{
     const {houseName, contact, price, location, rating, description} = req.body
     console.log(req.file)
     if(!req.file){
@@ -33,7 +34,8 @@ exports.postHome = (req, res, next)=>{
         })
     }
 
-    const image = `/uploads/${req.file.filename}`
+    const result = await uploadToCloudinary(req.file.buffer);
+    const image = result.secure_url;
 
     const home = new Home({
         houseName, 

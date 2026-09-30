@@ -6,9 +6,6 @@ const express = require("express");
 const session = require("express-session")
 const { default: mongoose } = require("mongoose");
 const mongoDBstore = require("connect-mongodb-session")(session)
-const multer = require("multer");
-const path = require("path")
-const crypto = require("crypto")
 
 const authRouter = require("./routes/authRouter")
 const storeRouter = require("./routes/storeRouter");
@@ -25,46 +22,6 @@ const store = mongoDBstore({
     uri: process.env.MONGODB_URI,
     collection: "sessions"
 })
-
-const storage = multer.diskStorage({
-    destination: (req, file, cb) =>{
-        cb(null, "public/uploads/")
-    },
-    filename: (req, file, cb) =>{
-        const extention = path.extname(file.originalname)
-        const uniqueName = `${crypto.randomUUID()}${extention}`
-        cb(null, uniqueName)
-    }
-})
-
-const fileFilter = (req, file, cb) =>{
-    const allowedExtentions = ['.jpg', '.jpeg', '.png', '.webp']
-    const allowedMimeTypes = [
-        'image/jpeg',
-        'image/jpg',
-        'image/png',
-        'image/webp'
-    ]
-
-    const extention = path.extname(file.originalname).toLocaleLowerCase()
-
-    if(
-        allowedExtentions.includes(extention) &&
-        allowedMimeTypes.includes(file.mimetype)
-    ){
-        cb(null, true)
-    }else{
-        cb(null, false)
-    }
-}
-
-const multerOptions = {
-    storage,
-    fileFilter,
-    limits: {
-        fileSize: 2*1024*1024
-    }
-}
 
 app.use(express.static("public"))
 
@@ -99,29 +56,6 @@ app.use(async (req, res, next) => {
     } catch (error) {
         next(error)
     }
-});
-
-app.use((req, res, next) => {
-    multer(multerOptions).single("image")(req, res, (err) => {
-
-        if (err) {
-            if (err.code === "LIMIT_FILE_SIZE") {
-                return res.status(400).render("host/editHome", {
-                    pageTitle: 'Register Home',
-                    currentPage: "add-home",
-                    editing: false,
-                    oldInput: [],
-                    errorMessages: [
-                        "Image size must be less than 2 MB."
-                    ]
-                });
-            }
-
-            return next(err);
-        }
-
-        next();
-    });
 });
 
 app.use((req, res, next)=>{
