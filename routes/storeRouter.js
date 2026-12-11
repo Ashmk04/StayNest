@@ -14,8 +14,8 @@ storeRouter.post("/bookings/booking-confirmation", checkAuth,controller.postbook
 storeRouter.get("/bookings/booking-confirmation/:bookingId",checkAuth, controller.getBookingConfirmation
 );
 storeRouter.get("/favHomes", checkAuth,controller.getfavHomes)
-storeRouter.post("/favHomes", controller.postfavourites)
+storeRouter.post("/favHomes", checkAuth, controller.postfavourites)
 storeRouter.get("/home/:id", checkAuth,controller.gethomeDetails)
-storeRouter.post("/deleteFavouriteHome/:id", controller.postdeleteFavouriteHome)
+storeRouter.post("/deleteFavouriteHome/:id", checkAuth, controller.postdeleteFavouriteHome)
 
 module.exports = storeRouter

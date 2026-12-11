@@ -51,6 +51,12 @@ app.use(async (req, res, next) => {
                 .lean()
         }
 
+        // The session can outlive a deleted account.
+        if (!req.user) {
+            req.isLoggedin = false
+            res.locals.isLoggedin = false
+        }
+
         res.locals.user = req.user
         next()
     } catch (error) {

@@ -1,18 +1,19 @@
 const express = require("express");
 
 const controller = require('../controllers/hostController');
-const { checkAuth } = require("../controllers/authController");
-const upload = require("../middleware/upload");
+const { checkAuth, checkHost } = require("../controllers/authController");
+const uploadImage = require("../middleware/upload");
 
 const hostRouter = express.Router()
 
-hostRouter.get("/add-home",checkAuth ,controller.addHome)
-hostRouter.post("/add-home", upload.single("image"), controller.postHome)
-hostRouter.get("/editHome/:homeId",checkAuth , controller.editHome)
-hostRouter.get("/editHome/:homeId", controller.editHome)
-hostRouter.post("/editHome", upload.single("image"), controller.posteditHome)
-hostRouter.get("/editHome/:homeId",checkAuth , controller.editHome)
-hostRouter.get("/listedHomes", checkAuth, controller.getlistedHomes)
-hostRouter.post("/deleteHome/:homeId", controller.postdeleteHome)
+// Login and role are checked before any file is read.
+const hostOnly = [checkAuth, checkHost]
+
+hostRouter.get("/add-home", hostOnly, controller.addHome)
+hostRouter.post("/add-home", hostOnly, uploadImage, controller.homeRules, controller.postHome)
+hostRouter.get("/editHome/:homeId", hostOnly, controller.editHome)
+hostRouter.post("/editHome", hostOnly, uploadImage, controller.homeRules, controller.posteditHome)
+hostRouter.get("/listedHomes", hostOnly, controller.getlistedHomes)
+hostRouter.post("/deleteHome/:homeId", hostOnly, controller.postdeleteHome)
 
 module.exports = hostRouter

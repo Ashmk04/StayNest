@@ -30,8 +30,8 @@
 
             <div>
                 <img
-                    src="<%= booking.home.image %>"
-                    alt="<%= booking.home.houseName %>"
+                    src="<%= booking.homeImage %>"
+                    alt="<%= booking.homeTitle %>"
                     class="w-full h-full min-h-[300px] object-cover"
                 >
             </div>
@@ -44,11 +44,11 @@
                 </p>
 
                 <h2 class="text-2xl font-bold text-gray-800">
-                    <%= booking.home.houseName %>
+                    <%= booking.homeTitle %>
                 </h2>
 
                 <p class="text-gray-500 mt-1">
-                    <%= booking.home.location %>
+                    <%= booking.homeLocation %>
                 </p>
 
                 <div class="mt-5">
@@ -113,7 +113,7 @@
                     </span>
 
                     <span class="font-medium">
-                        ₹<%= booking.home.price %>
+                        ₹<%= booking.homePrice %>
                     </span>
 
                 </div>
